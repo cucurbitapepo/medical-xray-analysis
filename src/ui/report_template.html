@@ -1,0 +1,428 @@
+<style>
+    :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f9fafb;
+        --bg-card: #ffffff;
+        --bg-header: #f3f4f6;
+        --text-primary: #111827;
+        --text-secondary: #4b5563;
+        --text-muted: #6b7280;
+        --border-color: #e5e7eb;
+        --border-light: #f3f4f6;
+        --badge-normal-bg: #d1fae5;
+        --badge-normal-text: #065f46;
+        --badge-normal-border: #6ee7b7;
+        --badge-pneumonia-bg: #fee2e2;
+        --badge-pneumonia-text: #991b1b;
+        --badge-pneumonia-border: #fca5a5;
+        --badge-error-bg: #f3f4f6;
+        --badge-error-text: #374151;
+        --badge-error-border: #d1d5db;
+        --error-bg: #fef2f2;
+        --error-text: #dc2626;
+        --error-border: #dc2626;
+        --warning-bg: #fffbeb;
+        --warning-text: #d97706;
+        --warning-border: #fcd34d;
+        --btn-bg: #ffffff;
+        --btn-border: #d1d5db;
+        --btn-hover-bg: #f9fafb;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        --shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark {
+        --bg-primary: #0f172a;
+        --bg-secondary: #1e293b;
+        --bg-card: #1e293b;
+        --bg-header: #0f172a;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+        --border-light: #1e293b;
+        --badge-normal-bg: #064e3b;
+        --badge-normal-text: #d1fae5;
+        --badge-normal-border: #10b981;
+        --badge-pneumonia-bg: #7f1d1d;
+        --badge-pneumonia-text: #fee2e2;
+        --badge-pneumonia-border: #ef4444;
+        --badge-error-bg: #334155;
+        --badge-error-text: #f1f5f9;
+        --badge-error-border: #64748b;
+        --error-bg: #7f1d1d;
+        --error-text: #fca5a5;
+        --error-border: #ef4444;
+        --warning-bg: #78350f;
+        --warning-text: #fcd34d;
+        --warning-border: #f59e0b;
+        --btn-bg: #1e293b;
+        --btn-border: #475569;
+        --btn-hover-bg: #334155;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .report-container {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+        color: var(--text-primary);
+    }
+
+    .summary-box {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        text-align: center;
+        border: 2px solid var(--border-color);
+    }
+
+    .summary-box b { color: var(--text-primary); }
+
+    .controls {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 10px 20px !important;
+        border: 2px solid var(--btn-border) !important;
+        border-radius: 8px !important;
+        cursor: pointer !important;
+        font-weight: 600 !important;
+        background: var(--btn-bg) !important;
+        color: var(--text-primary) !important;
+        transition: all 0.2s !important;
+        font-size: 14px !important;
+        width: 200px !important;
+        height: 44px !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
+    }
+
+    .btn:hover {
+        background: var(--btn-hover-bg) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: var(--shadow-hover) !important;
+    }
+
+    .item-card {
+        background: var(--bg-card);
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        margin-bottom: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: box-shadow 0.2s;
+    }
+
+    .item-card:hover { box-shadow: var(--shadow-hover); }
+
+    .item-header {
+        padding: 16px 20px;
+        background: var(--bg-header);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .filename {
+        font-weight: 700;
+        color: var(--text-primary);
+        font-size: 15px;
+        word-break: break-all;
+        margin-right: 12px;
+    }
+
+    .badge {
+        padding: 6px 14px;
+        border-radius: 9999px;
+        font-size: 0.9em;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .badge-normal {
+        background: var(--badge-normal-bg);
+        color: var(--badge-normal-text);
+        border: 1px solid var(--badge-normal-border);
+    }
+
+    .badge-pneumonia {
+        background: var(--badge-pneumonia-bg);
+        color: var(--badge-pneumonia-text);
+        border: 1px solid var(--badge-pneumonia-border);
+    }
+
+    .badge-error {
+        background: var(--badge-error-bg);
+        color: var(--badge-error-text);
+        border: 1px solid var(--badge-error-border);
+    }
+
+    details {
+        border-top: 1px solid var(--border-color);
+    }
+
+    summary {
+        padding: 14px 20px;
+        background: var(--bg-header);
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 15px;
+        list-style: none !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.2s;
+    }
+
+    summary::-webkit-details-marker {
+        display: none !important;
+    }
+
+    summary::after {
+        content: '▶' !important;
+        font-size: 12px !important;
+        transition: transform 0.2s ease !important;
+        color: var(--text-muted) !important;
+        margin-left: auto !important;
+        display: inline-block !important;
+    }
+
+    details[open] > summary::after {
+        transform: rotate(90deg) !important;
+    }
+
+    .accordion-content {
+        padding: 20px;
+        background: var(--bg-card);
+        color: var(--text-primary);
+    }
+
+    .prob-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 0.95em;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-secondary);
+    }
+
+    .prob-row:last-child { border-bottom: none; }
+
+    .images-row {
+        display: flex;
+        gap: 16px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .image-block {
+        flex: 1;
+        min-width: 280px;
+        max-width: 450px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .image-label {
+        font-size: 0.95em;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .image-img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        border: 2px solid var(--border-color);
+        box-shadow: var(--shadow);
+    }
+
+    .error-text {
+        color: var(--error-text);
+        font-weight: 600;
+        padding: 16px;
+        background: var(--error-bg);
+        border-radius: 6px;
+        border-left: 4px solid var(--error-border);
+    }
+
+    .warning-text {
+        color: var(--warning-text);
+        font-weight: 600;
+        background: var(--warning-bg);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        border: 1px solid var(--warning-border);
+    }
+
+    .section-title {
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+        font-size: 16px;
+    }
+</style>
+
+<div class="report-container" id="report-root">
+    <div class="summary-box">
+        <div style="font-size: 1.1em; margin-bottom: 8px;">📊 Статистика обработки</div>
+        <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+            <span style="color: var(--badge-normal-text);">✅ <b>Норма:</b> {{ normal_count }}</span>
+            <span style="color: var(--badge-pneumonia-text);">⚠️ <b>Пневмония:</b> {{ pneumonia_count }}</span>
+            <span style="color: var(--text-muted);">❌ <b>Ошибки:</b> {{ error_count }}</span>
+        </div>
+        <div style="margin-top: 8px; font-size: 0.9em; color: var(--text-muted);">Всего снимков: <b>{{ total }}</b></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="document.querySelectorAll('.item-card details').forEach(el => el.setAttribute('open', ''))">📂 Развернуть всё</button>
+        <button class="btn" onclick="document.querySelectorAll('.item-card details').forEach(el => el.removeAttribute('open'))">📁 Свернуть всё</button>
+    </div>
+
+    {% for r in results %}
+    <div class="item-card" data-filename="{{ r.filename }}">
+        <div class="item-header">
+            <span class="filename">{{ r.filename }}</span>
+            {% if r.error %}
+                <span class="badge badge-error">❌ Ошибка</span>
+            {% else %}
+                <span class="badge {{ 'badge-normal' if r.prediction == 'NORMAL' else 'badge-pneumonia' }}">
+                    {{ '✅' if r.prediction == 'NORMAL' else '⚠️' }} {{ r.prediction }} ({{ "%.0f" | format(r.confidence * 100) }}%)
+                </span>
+            {% endif %}
+        </div>
+
+        {% if r.error %}
+        <details open class="persistable-detail">
+            <summary>Детали ошибки</summary>
+            <div class="accordion-content">
+                <p class="error-text">{{ r.error }}</p>
+            </div>
+        </details>
+        {% else %}
+        <details class="persistable-detail">
+            <summary>📋 Детали диагноза</summary>
+            <div class="accordion-content">
+                {% if r.warning %}
+                <div class="warning-text">⚠️ {{ r.warning }}</div>
+                {% endif %}
+                <div class="section-title">Вероятности:</div>
+                <div class="prob-row">
+                    <span>✅ Вероятность НОРМА:</span>
+                    <b style="color: var(--badge-normal-text);">{{ "%.2f" | format(r.probabilities.NORMAL * 100) }}%</b>
+                </div>
+                <div class="prob-row">
+                    <span>🔴 Вероятность ПНЕВМОНИЯ:</span>
+                    <b style="color: var(--badge-pneumonia-text);">{{ "%.2f" | format(r.probabilities.PNEUMONIA * 100) }}%</b>
+                </div>
+                <div class="prob-row">
+                    <span>⏱️ Время обработки:</span>
+                    <b>{{ r.inference_time_ms }} мс</b>
+                </div>
+                {% if r.uncertainty is not none %}
+                <div class="prob-row">
+                    <span>📊 Неопределённость (MC Dropout):</span>
+                    <b>{{ "%.4f" | format(r.uncertainty) }}</b>
+                </div>
+                {% endif %}
+            </div>
+        </details>
+
+        <details class="persistable-detail">
+            <summary>🌡️ Тепловая карта (Grad-CAM)</summary>
+            <div class="accordion-content">
+                <div class="images-row">
+                    {% if r.original_image_base64 %}
+                    <div class="image-block">
+                        <div class="image-label">📷 Исходный снимок</div>
+                        <img src="data:image/png;base64,{{ r.original_image_base64 }}" class="image-img" alt="Original">
+                    </div>
+                    {% endif %}
+                    {% if r.heatmap_base64 %}
+                    <div class="image-block">
+                        <div class="image-label">🔥 Тепловая карта</div>
+                        <img src="data:image/png;base64,{{ r.heatmap_base64 }}" class="image-img" alt="Heatmap">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </details>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+(function() {
+    const STORAGE_KEY = 'medvision_open_details_state';
+
+    function saveState() {
+        const openDetails = [];
+        document.querySelectorAll('.item-card').forEach((card, cardIndex) => {
+            card.querySelectorAll('details.persistable-detail').forEach((detail, detailIndex) => {
+                if (detail.hasAttribute('open')) {
+                    openDetails.push(`${cardIndex}-${detailIndex}`);
+                }
+            });
+        });
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(openDetails));
+    }
+
+    function restoreState() {
+        const saved = sessionStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+
+        const openDetails = JSON.parse(saved);
+        document.querySelectorAll('.item-card').forEach((card, cardIndex) => {
+            const details = card.querySelectorAll('details.persistable-detail');
+            details.forEach((detail, detailIndex) => {
+                if (openDetails.includes(`${cardIndex}-${detailIndex}`)) {
+                    detail.setAttribute('open', '');
+                }
+            });
+        });
+    }
+
+    function setupListeners() {
+        document.addEventListener('click', (e) => {
+            if (e.target.tagName === 'SUMMARY') {
+                setTimeout(saveState, 50);
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        restoreState();
+        setupListeners();
+    });
+
+    const observer = new MutationObserver(() => {
+        setTimeout(restoreState, 150);
+    });
+
+    const targetNode = document.getElementById('report-root') || document.body;
+    observer.observe(targetNode, { childList: true, subtree: true });
+})();
+</script>

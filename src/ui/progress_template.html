@@ -1,0 +1,11 @@
+<div style="text-align: center; padding: 20px; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 16px; border: 2px solid var(--border-color);">
+    <div style="font-size: 1.3em; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+        ⏳ Обработка... {{ current }} из {{ total }} файлов
+    </div>
+    <div style="background: var(--border-color); border-radius: 999px; height: 12px; overflow: hidden; margin: 12px 0;">
+        <div style="background: linear-gradient(90deg, #10b981, #065f46); height: 100%; width: {{ percent }}%; transition: width 0.3s ease;"></div>
+    </div>
+    <div style="color: var(--text-muted); font-size: 0.95em;">
+        Прогресс: {{ percent }}% · Обработано: {{ processed }} · Осталось: {{ remaining }}
+    </div>
+</div>

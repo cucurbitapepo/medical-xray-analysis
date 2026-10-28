@@ -1,0 +1,82 @@
+<style>
+    :root {
+        --bg-primary: #ffffff; --bg-secondary: #f9fafb; --bg-card: #ffffff;
+        --bg-header: #f3f4f6; --text-primary: #111827; --text-secondary: #4b5563;
+        --text-muted: #6b7280; --border-color: #e5e7eb; --border-light: #f3f4f6;
+        --badge-normal-bg: #d1fae5; --badge-normal-text: #065f46; --badge-normal-border: #6ee7b7;
+        --badge-pneumonia-bg: #fee2e2; --badge-pneumonia-text: #991b1b; --badge-pneumonia-border: #fca5a5;
+        --badge-error-bg: #f3f4f6; --badge-error-text: #374151; --badge-error-border: #d1d5db;
+        --error-bg: #fef2f2; --error-text: #dc2626; --error-border: #dc2626;
+        --warning-bg: #fffbeb; --warning-text: #d97706; --warning-border: #fcd34d;
+        --btn-bg: #ffffff; --btn-border: #d1d5db; --btn-hover-bg: #f9fafb;
+    }
+    .dark {
+        --bg-primary: #0f172a; --bg-secondary: #1e293b; --bg-card: #1e293b;
+        --bg-header: #0f172a; --text-primary: #f1f5f9; --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8; --border-color: #334155; --border-light: #1e293b;
+        --badge-normal-bg: #064e3b; --badge-normal-text: #d1fae5; --badge-normal-border: #10b981;
+        --badge-pneumonia-bg: #7f1d1d; --badge-pneumonia-text: #fee2e2; --badge-pneumonia-border: #ef4444;
+        --badge-error-bg: #334155; --badge-error-text: #f1f5f9; --badge-error-border: #64748b;
+        --error-bg: #7f1d1d; --error-text: #fca5a5; --error-border: #ef4444;
+        --warning-bg: #78350f; --warning-text: #fcd34d; --warning-border: #f59e0b;
+        --btn-bg: #1e293b; --btn-border: #475569; --btn-hover-bg: #334155;
+    }
+
+    .report-container { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; color: var(--text-primary); }
+    .summary-header { background: var(--bg-secondary); padding: 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; border: 2px solid var(--border-color); }
+    .stats-grid { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; font-size: 0.95em; margin-top: 12px; }
+    .stat-item { display: flex; align-items: center; gap: 6px; }
+    .stat-item b { font-size: 1.1em; }
+    .controls { display: flex; gap: 12px; margin-bottom: 20px; justify-content: center; }
+    .btn { padding: 10px 20px !important; border: 2px solid var(--btn-border) !important; border-radius: 8px !important; cursor: pointer !important; font-weight: 600 !important; background: var(--btn-bg) !important; color: var(--text-primary) !important; width: 200px !important; height: 44px !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+    .btn:hover { background: var(--btn-hover-bg) !important; }
+
+    .results-container { display: flex; flex-direction: column; gap: 12px; }
+
+    .item-card { background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+    .item-header { padding: 14px 20px; background: var(--bg-header); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s; }
+    .item-header:hover { background: var(--bg-secondary); }
+    .filename { font-weight: 700; color: var(--text-primary); font-size: 15px; word-break: break-all; margin-right: 12px; }
+    .badge { padding: 6px 14px; border-radius: 9999px; font-size: 0.9em; font-weight: 700; white-space: nowrap; }
+    .badge-normal { background: var(--badge-normal-bg); color: var(--badge-normal-text); border: 1px solid var(--badge-normal-border); }
+    .badge-pneumonia { background: var(--badge-pneumonia-bg); color: var(--badge-pneumonia-text); border: 1px solid var(--badge-pneumonia-border); }
+    .badge-error { background: var(--badge-error-bg); color: var(--badge-error-text); border: 1px solid var(--badge-error-border); }
+
+    details { border-top: 1px solid var(--border-color); }
+    summary { list-style: none !important; }
+    summary::-webkit-details-marker { display: none !important; }
+
+    .detail-content { padding: 20px; background: var(--bg-card); color: var(--text-primary); }
+    .loading-spinner { text-align: center; padding: 40px 20px; color: var(--text-muted); font-style: italic; display: none; flex-direction: column; align-items: center; gap: 12px; }
+    .spinner { border: 4px solid var(--border-color); border-top: 4px solid var(--badge-normal-text); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .prob-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95em; padding: 6px 0; border-bottom: 1px solid var(--border-light); color: var(--text-secondary); }
+    .prob-row:last-child { border-bottom: none; }
+    .images-row { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+    .image-block { flex: 1; min-width: 280px; max-width: 450px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .image-label { font-size: 0.95em; color: var(--text-muted); margin-bottom: 12px; font-weight: 600; }
+    .image-img { max-width: 100%; height: auto; border-radius: 8px; border: 2px solid var(--border-color); }
+    .error-text { color: var(--error-text); font-weight: 600; padding: 16px; background: var(--error-bg); border-radius: 6px; border-left: 4px solid var(--error-border); }
+    .warning-text { color: var(--warning-text); font-weight: 600; background: var(--warning-bg); padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid var(--warning-border); }
+</style>
+
+<div class="report-container" data-task-id="{{ task_id }}">
+    <div class="summary-header">
+        <div style="font-size: 1.1em; font-weight: 700; margin-bottom: 4px;">📊 Статус обработки</div>
+        <div class="stats-grid">
+            <div class="stat-item">📁 Всего: <b class="stat-total">{{ total_files }}</b></div>
+            <div class="stat-item" style="color: var(--text-muted);">⚙️ Обработано: <b class="stat-processed">0</b></div>
+            <div class="stat-item" style="color: var(--badge-normal-text);">✅ Норма: <b class="stat-normal">0</b></div>
+            <div class="stat-item" style="color: var(--badge-pneumonia-text);">⚠️ Пневмония: <b class="stat-pneumonia">0</b></div>
+            <div class="stat-item" style="color: var(--warning-text);">👁️ На осмотр: <b class="stat-review">0</b></div>
+            <div class="stat-item">⏱️ Время: <b class="stat-time">{{ (total_time_ms / 1000) | round(1) }} сек</b></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="window.collapseAllDetails(this)">📁 Свернуть все детали</button>
+    </div>
+
+    <div class="results-container"></div>
+</div>
