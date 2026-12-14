@@ -2,13 +2,31 @@ import gradio as gr
 import requests
 import io
 import time as time_module
+import numpy as np
 import zipfile
 from PIL import Image
 from ui.report_renderer import render_summary_report
+from pydantic import ConfigDict
+from pydantic_settings import BaseSettings
 
-API_URL_SINGLE = "http://localhost:8000/predict"
-API_URL_BATCH = "http://localhost:8000/predict-batch"
-API_URL_TASK_SUMMARY = "http://localhost:8000/task"
+class Settings(BaseSettings):
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
+
+    backend_host: str
+    backend_port: int
+    frontend_host: str
+    frontend_port: int
+
+
+settings = Settings()
+
+API_URL_SINGLE = f"http://{settings.backend_host}:{settings.backend_port}/predict"
+API_URL_BATCH = f"http://{settings.backend_host}:{settings.backend_port}/predict-batch"
+API_URL_TASK_SUMMARY = f"http://{settings.backend_host}:{settings.backend_port}/task"
 
 
 def _get_btn_state(running: bool):
@@ -16,6 +34,34 @@ def _get_btn_state(running: bool):
         return gr.update(interactive=False, variant="secondary", value="⏳ Обработка...")
     else:
         return gr.update(interactive=True, variant="primary", value="🚀 Запустить обработку")
+
+
+def update_preview(filepath):
+    if filepath is None:
+        return None
+
+    try:
+        if filepath.lower().endswith('.dcm'):
+            import pydicom
+            dicom_data = pydicom.dcmread(filepath)
+            pixel_array = dicom_data.pixel_array
+
+            if pixel_array.dtype != np.uint8:
+                pixel_array = (pixel_array - pixel_array.min()) / (pixel_array.max() - pixel_array.min()) * 255
+                pixel_array = pixel_array.astype(np.uint8)
+
+            if len(pixel_array.shape) == 2:
+                pixel_array = np.stack([pixel_array] * 3, axis=-1)
+
+            return pixel_array
+
+        else:
+            image = Image.open(filepath).convert('RGB')
+            return np.array(image)
+
+    except Exception as e:
+        print(f"[WARNING] Не удалось создать предпросмотр: {e}")
+        return None
 
 
 def analyze_single_xray(filepath, mc_enabled: bool, mc_samples: int):
@@ -102,13 +148,11 @@ def analyze_multiple_files(files, mc_enabled: bool, mc_samples: int):
                     yield gr.update(), gr.update()
 
                 time_module.sleep(1)
-
-            except gr.exceptions.CancelledError:
+            except Exception as e:
+                print(f"[WARNING] Polling error: {e}")
                 yield gr.update(), _get_btn_state(False)
                 break
 
-    except gr.exceptions.CancelledError:
-        yield gr.update(), _get_btn_state(False)
     except Exception as e:
         yield render_summary_report("", [{"filename": "System", "status": "error", "error": str(e)}], 0,
                                     0), _get_btn_state(False)
@@ -149,13 +193,11 @@ def analyze_batch_xray(zip_file, mc_enabled: bool, mc_samples: int):
                         yield gr.update(), gr.update()
 
                     time_module.sleep(1)
-
-                except gr.exceptions.CancelledError:
+                except Exception as e:
+                    print(f"[WARNING] Polling error: {e}")
                     yield gr.update(), _get_btn_state(False)
                     break
 
-    except gr.exceptions.CancelledError:
-        yield gr.update(), _get_btn_state(False)
     except Exception as e:
         yield render_summary_report("", [{"filename": "System", "status": "error", "error": str(e)}], 0,
                                     0), _get_btn_state(False)
@@ -187,18 +229,11 @@ window.loadDetails = function(summaryEl, taskId) {
     const filename = contentDiv.getAttribute('data-filename');
     if (contentDiv.getAttribute('data-loaded') === 'true' || contentDiv.getAttribute('data-loaded') === 'loading') return;
 
-    const cachedHTML = sessionStorage.getItem('medvision_detail_' + taskId + '_' + filename);
-    if (cachedHTML) {
-        contentDiv.innerHTML = cachedHTML;
-        contentDiv.setAttribute('data-loaded', 'true');
-        return;
-    }
-
     contentDiv.setAttribute('data-loaded', 'loading');
     const spinner = contentDiv.querySelector('.loading-spinner');
     if (spinner) spinner.style.display = 'flex';
 
-    const url = `http://127.0.0.1:8000/task/${taskId}/detail/${encodeURIComponent(filename)}`;
+    const url = `http://{settings.backend_host}:{settings.backend_port}/task/${taskId}/detail/${encodeURIComponent(filename)}`;
 
     fetch(url)
         .then(res => {
@@ -222,7 +257,6 @@ window.loadDetails = function(summaryEl, taskId) {
                         <div class="image-block"><div class="image-label">🔥 Heatmap</div><img src="data:image/png;base64,${data.heatmap_base64}" class="image-img"></div>
                     </div>`;
             }
-            sessionStorage.setItem('medvision_detail_' + taskId + '_' + filename, htmlString);
             contentDiv.innerHTML = htmlString;
             contentDiv.setAttribute('data-loaded', 'true');
         })
@@ -241,8 +275,6 @@ window.collapseAllDetails = function(btnElement) {
             const c = el.querySelector('.detail-content');
             if (c) {
                 c.setAttribute('data-loaded', 'false');
-                const taskId = root.getAttribute('data-task-id');
-                if (taskId) sessionStorage.removeItem('medvision_detail_' + taskId + '_' + c.getAttribute('data-filename'));
             }
         });
     }
@@ -259,7 +291,7 @@ async function pollAndUpdate(taskId, rootElement) {
     }
 
     try {
-        const res = await fetch(`http://127.0.0.1:8000/task/${taskId}/summary`);
+        const res = await fetch(`http://{settings.backend_host}:{settings.backend_port}/task/${taskId}/summary`);
         const data = await res.json();
 
         const statTotal = rootElement.querySelector('.stat-total');
@@ -385,6 +417,11 @@ with gr.Blocks(title="MedVision X-Ray Analyzer") as demo:
                         file_types=[".jpg", ".jpeg", ".png", ".dcm"],
                         type="filepath"
                     )
+                    preview_image = gr.Image(
+                        label="Предпросмотр",
+                        type="numpy",
+                        interactive=False
+                    )
                     single_mc_enabled = gr.Checkbox(label="Включить оценку неопределённости (MC Dropout)", value=False)
                     single_mc_slider = gr.Slider(minimum=2, maximum=25, step=1, value=5, label="Количество проходов",
                                                  interactive=False)
@@ -395,6 +432,12 @@ with gr.Blocks(title="MedVision X-Ray Analyzer") as demo:
                     with gr.Accordion("Детали", open=False):
                         probabilities_output = gr.JSON(label="Вероятности классов")
                         time_output = gr.Number(label="Время обработки (мс)")
+
+            image_input.change(
+                fn=update_preview,
+                inputs=[image_input],
+                outputs=[preview_image]
+            )
 
             single_mc_enabled.change(fn=lambda x: gr.update(interactive=x), inputs=[single_mc_enabled],
                                      outputs=[single_mc_slider])
@@ -454,8 +497,8 @@ with gr.Blocks(title="MedVision X-Ray Analyzer") as demo:
 
 if __name__ == "__main__":
     demo.launch(
-        server_name="0.0.0.0",
-        server_port=7860,
+        server_name=settings.frontend_host,
+        server_port=settings.frontend_port,
         theme=gr.themes.Soft(),
         js=custom_js
     )

@@ -81,7 +81,9 @@
         border: 2px solid var(--border-color);
     }
 
-    .summary-box b { color: var(--text-primary); }
+    .summary-box b {
+        color: var(--text-primary);
+    }
 
     .controls {
         display: flex;
@@ -126,7 +128,9 @@
         transition: box-shadow 0.2s;
     }
 
-    .item-card:hover { box-shadow: var(--shadow-hover); }
+    .item-card:hover {
+        box-shadow: var(--shadow-hover);
+    }
 
     .item-header {
         padding: 16px 20px;
@@ -222,7 +226,9 @@
         color: var(--text-secondary);
     }
 
-    .prob-row:last-child { border-bottom: none; }
+    .prob-row:last-child {
+        border-bottom: none;
+    }
 
     .images-row {
         display: flex;
@@ -293,12 +299,19 @@
             <span style="color: var(--badge-pneumonia-text);">⚠️ <b>Пневмония:</b> {{ pneumonia_count }}</span>
             <span style="color: var(--text-muted);">❌ <b>Ошибки:</b> {{ error_count }}</span>
         </div>
-        <div style="margin-top: 8px; font-size: 0.9em; color: var(--text-muted);">Всего снимков: <b>{{ total }}</b></div>
+        <div style="margin-top: 8px; font-size: 0.9em; color: var(--text-muted);">Всего снимков: <b>{{ total }}</b>
+        </div>
     </div>
 
     <div class="controls">
-        <button class="btn" onclick="document.querySelectorAll('.item-card details').forEach(el => el.setAttribute('open', ''))">📂 Развернуть всё</button>
-        <button class="btn" onclick="document.querySelectorAll('.item-card details').forEach(el => el.removeAttribute('open'))">📁 Свернуть всё</button>
+        <button class="btn"
+                onclick="document.querySelectorAll('.item-card details').forEach(el => el.setAttribute('open', ''))">📂
+            Развернуть всё
+        </button>
+        <button class="btn"
+                onclick="document.querySelectorAll('.item-card details').forEach(el => el.removeAttribute('open'))">📁
+            Свернуть всё
+        </button>
     </div>
 
     {% for r in results %}
@@ -306,9 +319,9 @@
         <div class="item-header">
             <span class="filename">{{ r.filename }}</span>
             {% if r.error %}
-                <span class="badge badge-error">❌ Ошибка</span>
+            <span class="badge badge-error">❌ Ошибка</span>
             {% else %}
-                <span class="badge {{ 'badge-normal' if r.prediction == 'NORMAL' else 'badge-pneumonia' }}">
+            <span class="badge {{ 'badge-normal' if r.prediction == 'NORMAL' else 'badge-pneumonia' }}">
                     {{ '✅' if r.prediction == 'NORMAL' else '⚠️' }} {{ r.prediction }} ({{ "%.0f" | format(r.confidence * 100) }}%)
                 </span>
             {% endif %}
@@ -335,7 +348,8 @@
                 </div>
                 <div class="prob-row">
                     <span>🔴 Вероятность ПНЕВМОНИЯ:</span>
-                    <b style="color: var(--badge-pneumonia-text);">{{ "%.2f" | format(r.probabilities.PNEUMONIA * 100) }}%</b>
+                    <b style="color: var(--badge-pneumonia-text);">{{ "%.2f" | format(r.probabilities.PNEUMONIA * 100)
+                        }}%</b>
                 </div>
                 <div class="prob-row">
                     <span>⏱️ Время обработки:</span>
@@ -375,54 +389,54 @@
 </div>
 
 <script>
-(function() {
-    const STORAGE_KEY = 'medvision_open_details_state';
+    (function () {
+        const STORAGE_KEY = 'medvision_open_details_state';
 
-    function saveState() {
-        const openDetails = [];
-        document.querySelectorAll('.item-card').forEach((card, cardIndex) => {
-            card.querySelectorAll('details.persistable-detail').forEach((detail, detailIndex) => {
-                if (detail.hasAttribute('open')) {
-                    openDetails.push(`${cardIndex}-${detailIndex}`);
+        function saveState() {
+            const openDetails = [];
+            document.querySelectorAll('.item-card').forEach((card, cardIndex) => {
+                card.querySelectorAll('details.persistable-detail').forEach((detail, detailIndex) => {
+                    if (detail.hasAttribute('open')) {
+                        openDetails.push(`${cardIndex}-${detailIndex}`);
+                    }
+                });
+            });
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(openDetails));
+        }
+
+        function restoreState() {
+            const saved = sessionStorage.getItem(STORAGE_KEY);
+            if (!saved) return;
+
+            const openDetails = JSON.parse(saved);
+            document.querySelectorAll('.item-card').forEach((card, cardIndex) => {
+                const details = card.querySelectorAll('details.persistable-detail');
+                details.forEach((detail, detailIndex) => {
+                    if (openDetails.includes(`${cardIndex}-${detailIndex}`)) {
+                        detail.setAttribute('open', '');
+                    }
+                });
+            });
+        }
+
+        function setupListeners() {
+            document.addEventListener('click', (e) => {
+                if (e.target.tagName === 'SUMMARY') {
+                    setTimeout(saveState, 50);
                 }
             });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            restoreState();
+            setupListeners();
         });
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(openDetails));
-    }
 
-    function restoreState() {
-        const saved = sessionStorage.getItem(STORAGE_KEY);
-        if (!saved) return;
-
-        const openDetails = JSON.parse(saved);
-        document.querySelectorAll('.item-card').forEach((card, cardIndex) => {
-            const details = card.querySelectorAll('details.persistable-detail');
-            details.forEach((detail, detailIndex) => {
-                if (openDetails.includes(`${cardIndex}-${detailIndex}`)) {
-                    detail.setAttribute('open', '');
-                }
-            });
+        const observer = new MutationObserver(() => {
+            setTimeout(restoreState, 150);
         });
-    }
 
-    function setupListeners() {
-        document.addEventListener('click', (e) => {
-            if (e.target.tagName === 'SUMMARY') {
-                setTimeout(saveState, 50);
-            }
-        });
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        restoreState();
-        setupListeners();
-    });
-
-    const observer = new MutationObserver(() => {
-        setTimeout(restoreState, 150);
-    });
-
-    const targetNode = document.getElementById('report-root') || document.body;
-    observer.observe(targetNode, { childList: true, subtree: true });
-})();
+        const targetNode = document.getElementById('report-root') || document.body;
+        observer.observe(targetNode, {childList: true, subtree: true});
+    })();
 </script>

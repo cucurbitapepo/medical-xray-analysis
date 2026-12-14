@@ -7,6 +7,27 @@ from fastapi import FastAPI, File, UploadFile, HTTPException, Query, BackgroundT
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from src.ml.pipeline import ChestXRayPipeline
+from pydantic import ConfigDict, field_validator
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
+
+    backend_host: str
+    backend_port: int
+    model_path: str
+    mc_dropout_samples: int
+
+    cors_origins: list[str]
+    cors_allow_credentials: bool
+    cors_allow_methods: list[str]
+    cors_allow_headers: list[str]
+
+settings = Settings()
 
 app = FastAPI(
     title="MedVision X-Ray API",
@@ -16,10 +37,10 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # dev-state allowed origins
-    allow_credentials=True,
-    allow_methods=["*"],  # dev-state allowed methods
-    allow_headers=["*"],  # dev-state allowed headers
+    allow_origins=settings.cors_origins,
+    allow_credentials=settings.cors_allow_credentials,
+    allow_methods=settings.cors_allow_methods,
+    allow_headers=settings.cors_allow_headers,
 )
 
 pipeline: ChestXRayPipeline = None
@@ -31,13 +52,15 @@ task_store: Dict[str, Dict[str, Any]] = {}
 @app.on_event("startup")
 async def startup_event():
     global pipeline
-    print("Загрузка модели...")
-    pipeline = ChestXRayPipeline(model_path="models/best_model.pth", device="cpu", mc_dropout_samples=5)
+    print(f"Загрузка модели из {settings.model_path}...")
+    pipeline = ChestXRayPipeline(
+        model_path=settings.model_path,
+        device="cpu",
+        mc_dropout_samples=settings.mc_dropout_samples
+    )
     print("Модель успешно загружена!")
 
-
 def process_batch_task(task_id: str, zip_bytes: bytes, mc_dropout_samples: int):
-    """Фоновая задача с разделением лёгких и тяжёлых данных"""
     task_store[task_id]["status"] = "processing"
     use_mc_dropout = mc_dropout_samples > 0
 
@@ -99,6 +122,12 @@ def process_batch_task(task_id: str, zip_bytes: bytes, mc_dropout_samples: int):
 @app.get("/")
 async def root():
     return {"message": "MedVision API v2.0 is running. Use lazy-loading endpoints."}
+
+@app.get("/health")
+async def health_check():
+    if pipeline is not None:
+        return {"status": "healthy", "model_loaded": True}
+    return {"status": "unhealthy", "model_loaded": False}
 
 
 # ==========================================
