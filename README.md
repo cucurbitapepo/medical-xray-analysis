@@ -111,7 +111,8 @@ All environment-specific settings are managed through `.env` file in the project
 
 ```env
 # Backend settings
-BACKEND_HOST=backend
+BACKEND_HOST_INTERNAL=backend
+BACKEND_HOST_EXTERNAL=localhost
 BACKEND_PORT=8000
 
 # Frontend settings
@@ -131,18 +132,18 @@ CORS_ALLOW_HEADERS=["*"]
 
 ### Settings Reference
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `BACKEND_HOST` | Backend hostname (use `backend` in Docker, `localhost` locally) | - |
-| `BACKEND_PORT` | Backend port | `8000` |
-| `FRONTEND_HOST` | Frontend bind address | `0.0.0.0` |
-| `FRONTEND_PORT` | Frontend port | `7860` |
-| `MODEL_PATH` | Path to model weights | `models/best_model.pth` |
-| `MC_DROPOUT_SAMPLES` | Default number of MC Dropout passes | `5` |
-| `CORS_ORIGINS` | JSON array of allowed origins | - |
+| Variable                 | Description | Default |
+|--------------------------|-------------|---------|
+| `BACKEND_HOST_<>`        | Backend hostname (use `backend` in Docker, `localhost` locally) | - |
+| `BACKEND_PORT`           | Backend port | `8000` |
+| `FRONTEND_HOST`          | Frontend bind address | `0.0.0.0` |
+| `FRONTEND_PORT`          | Frontend port | `7860` |
+| `MODEL_PATH`             | Path to model weights | `models/best_model.pth` |
+| `MC_DROPOUT_SAMPLES`     | Default number of MC Dropout passes | `5` |
+| `CORS_ORIGINS`           | JSON array of allowed origins | - |
 | `CORS_ALLOW_CREDENTIALS` | Allow credentials in CORS | `true` |
-| `CORS_ALLOW_METHODS` | JSON array of allowed HTTP methods | - |
-| `CORS_ALLOW_HEADERS` | JSON array of allowed headers | - |
+| `CORS_ALLOW_METHODS`     | JSON array of allowed HTTP methods | - |
+| `CORS_ALLOW_HEADERS`     | JSON array of allowed headers | - |
 
 **Note:** Fields without defaults are **required**. The application will not start if they are missing from `.env`.
 
@@ -295,7 +296,8 @@ This project is distributed for research and educational purposes only. It is no
 
 ```env
 # Настройки backend
-BACKEND_HOST=backend
+BACKEND_HOST_INTERNAL=backend
+BACKEND_HOST_EXTERNAL=localhost
 BACKEND_PORT=8000
 
 # Настройки frontend
@@ -315,18 +317,18 @@ CORS_ALLOW_HEADERS=["*"]
 
 ### Справочник переменных
 
-| Переменная | Описание | По умолчанию |
-|------------|----------|--------------|
-| `BACKEND_HOST` | Имя хоста backend (`backend` в Docker, `localhost` локально) | - |
-| `BACKEND_PORT` | Порт backend | `8000` |
-| `FRONTEND_HOST` | Адрес привязки frontend | `0.0.0.0` |
-| `FRONTEND_PORT` | Порт frontend | `7860` |
-| `MODEL_PATH` | Путь к весам модели | `models/best_model.pth` |
-| `MC_DROPOUT_SAMPLES` | Количество проходов MC Dropout по умолчанию | `5` |
-| `CORS_ORIGINS` | JSON-массив разрешённых origin | - |
+| Переменная               | Описание | По умолчанию |
+|--------------------------|----------|--------------|
+| `BACKEND_HOST_<>`        | Имя хоста backend (`backend` в Docker, `localhost` локально) | - |
+| `BACKEND_PORT`           | Порт backend | `8000` |
+| `FRONTEND_HOST`          | Адрес привязки frontend | `0.0.0.0` |
+| `FRONTEND_PORT`          | Порт frontend | `7860` |
+| `MODEL_PATH`             | Путь к весам модели | `models/best_model.pth` |
+| `MC_DROPOUT_SAMPLES`     | Количество проходов MC Dropout по умолчанию | `5` |
+| `CORS_ORIGINS`           | JSON-массив разрешённых origin | - |
 | `CORS_ALLOW_CREDENTIALS` | Разрешить credentials в CORS | `true` |
-| `CORS_ALLOW_METHODS` | JSON-массив разрешённых HTTP-методов | - |
-| `CORS_ALLOW_HEADERS` | JSON-массив разрешённых заголовков | - |
+| `CORS_ALLOW_METHODS`     | JSON-массив разрешённых HTTP-методов | - |
+| `CORS_ALLOW_HEADERS`     | JSON-массив разрешённых заголовков | - |
 
 **Важно:** Поля без значений по умолчанию являются **обязательными**. Приложение не запустится, если они отсутствуют в `.env`.
 

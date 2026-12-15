@@ -17,7 +17,8 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    backend_host: str
+    backend_host_internal: str
+    backend_host_external: str
     backend_port: int
     model_path: str
     mc_dropout_samples: int

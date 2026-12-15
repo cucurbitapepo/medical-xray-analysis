@@ -16,17 +16,17 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    backend_host: str
+    backend_host_internal: str
+    backend_host_external: str
     backend_port: int
     frontend_host: str
     frontend_port: int
 
-
 settings = Settings()
 
-API_URL_SINGLE = f"http://{settings.backend_host}:{settings.backend_port}/predict"
-API_URL_BATCH = f"http://{settings.backend_host}:{settings.backend_port}/predict-batch"
-API_URL_TASK_SUMMARY = f"http://{settings.backend_host}:{settings.backend_port}/task"
+API_URL_SINGLE = f"http://{settings.backend_host_internal}:{settings.backend_port}/predict"
+API_URL_BATCH = f"http://{settings.backend_host_internal}:{settings.backend_port}/predict-batch"
+API_URL_TASK_SUMMARY = f"http://{settings.backend_host_internal}:{settings.backend_port}/task"
 
 
 def _get_btn_state(running: bool):
@@ -206,21 +206,21 @@ def analyze_batch_xray(zip_file, mc_enabled: bool, mc_samples: int):
 # ==========================================
 # JavaScript
 # ==========================================
-custom_js = """
-window.medvisionTasks = window.medvisionTasks || {};
+custom_js = f"""
+window.medvisionTasks = window.medvisionTasks || {{}};
 
-function getTaskState(taskId) {
-    if (!window.medvisionTasks[taskId]) {
-        window.medvisionTasks[taskId] = {
+function getTaskState(taskId) {{
+    if (!window.medvisionTasks[taskId]) {{
+        window.medvisionTasks[taskId] = {{
             isProcessing: false,
             processedFilenames: new Set(),
             pollTimeout: null
-        };
-    }
+        }};
+    }}
     return window.medvisionTasks[taskId];
-}
+}}
 
-window.loadDetails = function(summaryEl, taskId) {
+window.loadDetails = function(summaryEl, taskId) {{
     if (!summaryEl || !taskId) return;
     const detailsEl = summaryEl.parentElement;
     const contentDiv = detailsEl.querySelector('.detail-content');
@@ -233,65 +233,65 @@ window.loadDetails = function(summaryEl, taskId) {
     const spinner = contentDiv.querySelector('.loading-spinner');
     if (spinner) spinner.style.display = 'flex';
 
-    const url = `http://{settings.backend_host}:{settings.backend_port}/task/${taskId}/detail/${encodeURIComponent(filename)}`;
+    const url = `http://{settings.backend_host_external}:{settings.backend_port}/task/${{taskId}}/detail/${{encodeURIComponent(filename)}}`;
 
     fetch(url)
-        .then(res => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        .then(res => {{
+            if (!res.ok) throw new Error(`HTTP ${{res.status}}`);
             return res.json();
-        })
-        .then(data => {
+        }})
+        .then(data => {{
             let htmlString = '';
-            if (data.error) {
-                htmlString = `<div class="error-text">❌ ${data.error}</div>`;
-            } else {
-                const warningHtml = data.warning ? `<div class="warning-text">⚠️ ${data.warning}</div>` : '';
-                const uncertaintyHtml = data.uncertainty && data.uncertainty > 0 ? `<div class="prob-row"><span>📊 Неопределённость:</span><b>${data.uncertainty.toFixed(4)}</b></div>` : '';
-                htmlString = `${warningHtml}
-                    <div class="prob-row"><span>✅ НОРМА:</span><b style="color: var(--badge-normal-text)">${(data.probabilities.NORMAL * 100).toFixed(2)}%</b></div>
-                    <div class="prob-row"><span>🔴 ПНЕВМОНИЯ:</span><b style="color: var(--badge-pneumonia-text)">${(data.probabilities.PNEUMONIA * 100).toFixed(2)}%</b></div>
-                    <div class="prob-row"><span>⏱️ Время:</span><b>${data.inference_time_ms} мс</b></div>
-                    ${uncertaintyHtml}
+            if (data.error) {{
+                htmlString = `<div class="error-text">❌ ${{data.error}}</div>`;
+            }} else {{
+                const warningHtml = data.warning ? `<div class="warning-text">⚠️ ${{data.warning}}</div>` : '';
+                const uncertaintyHtml = data.uncertainty && data.uncertainty > 0 ? `<div class="prob-row"><span>📊 Неопределённость:</span><b>${{data.uncertainty.toFixed(4)}}</b></div>` : '';
+                htmlString = `${{warningHtml}}
+                    <div class="prob-row"><span>✅ НОРМА:</span><b style="color: var(--badge-normal-text)">${{(data.probabilities.NORMAL * 100).toFixed(2)}}%</b></div>
+                    <div class="prob-row"><span>🔴 ПНЕВМОНИЯ:</span><b style="color: var(--badge-pneumonia-text)">${{(data.probabilities.PNEUMONIA * 100).toFixed(2)}}%</b></div>
+                    <div class="prob-row"><span>⏱️ Время:</span><b>${{data.inference_time_ms}} мс</b></div>
+                    ${{uncertaintyHtml}}
                     <div class="images-row">
-                        <div class="image-block"><div class="image-label">📷 Исходный</div><img src="data:image/png;base64,${data.original_image_base64}" class="image-img"></div>
-                        <div class="image-block"><div class="image-label">🔥 Heatmap</div><img src="data:image/png;base64,${data.heatmap_base64}" class="image-img"></div>
+                        <div class="image-block"><div class="image-label">📷 Исходный</div><img src="data:image/png;base64,${{data.original_image_base64}}" class="image-img"></div>
+                        <div class="image-block"><div class="image-label">🔥 Heatmap</div><img src="data:image/png;base64,${{data.heatmap_base64}}" class="image-img"></div>
                     </div>`;
-            }
+            }}
             contentDiv.innerHTML = htmlString;
             contentDiv.setAttribute('data-loaded', 'true');
-        })
-        .catch(err => {
-            contentDiv.innerHTML = `<div class="error-text">❌ Ошибка: ${err.message}</div>`;
+        }})
+        .catch(err => {{
+            contentDiv.innerHTML = `<div class="error-text">❌ Ошибка: ${{err.message}}</div>`;
             contentDiv.setAttribute('data-loaded', 'false');
-        });
-}
+        }});
+}}
 
-window.collapseAllDetails = function(btnElement) {
+window.collapseAllDetails = function(btnElement) {{
     const root = btnElement ? btnElement.closest('.report-container') : document;
     const container = root.querySelector('.results-container');
-    if (container) {
-        container.querySelectorAll('details').forEach(el => {
+    if (container) {{
+        container.querySelectorAll('details').forEach(el => {{
             el.removeAttribute('open');
             const c = el.querySelector('.detail-content');
-            if (c) {
+            if (c) {{
                 c.setAttribute('data-loaded', 'false');
-            }
-        });
-    }
-}
+            }}
+        }});
+    }}
+}}
 
-async function pollAndUpdate(taskId, rootElement) {
+async function pollAndUpdate(taskId, rootElement) {{
     const state = getTaskState(taskId);
     if (!state.isProcessing) return;
 
-    if (!rootElement || rootElement.getAttribute('data-task-id') !== taskId) {
+    if (!rootElement || rootElement.getAttribute('data-task-id') !== taskId) {{
         state.isProcessing = false;
         if (state.pollTimeout) clearTimeout(state.pollTimeout);
         return;
-    }
+    }}
 
-    try {
-        const res = await fetch(`http://{settings.backend_host}:{settings.backend_port}/task/${taskId}/summary`);
+    try {{
+        const res = await fetch(`http://{settings.backend_host_external}:{settings.backend_port}/task/${{taskId}}/summary`);
         const data = await res.json();
 
         const statTotal = rootElement.querySelector('.stat-total');
@@ -308,15 +308,15 @@ async function pollAndUpdate(taskId, rootElement) {
 
         let normalCount = 0, pneumoniaCount = 0, reviewCount = 0;
 
-        data.summary.forEach(item => {
-            if (!state.processedFilenames.has(item.filename)) {
+        data.summary.forEach(item => {{
+            if (!state.processedFilenames.has(item.filename)) {{
                 state.processedFilenames.add(item.filename);
 
-                if (item.status === 'completed') {
+                if (item.status === 'completed') {{
                     if (item.prediction === 'NORMAL') normalCount++;
                     else pneumoniaCount++;
                     if (item.has_warning) reviewCount++;
-                }
+                }}
 
                 const badgeClass = item.prediction === 'NORMAL' ? 'badge-normal' : 'badge-pneumonia';
                 const icon = item.prediction === 'NORMAL' ? '✅' : '⚠️';
@@ -325,52 +325,52 @@ async function pollAndUpdate(taskId, rootElement) {
                 const warningMarker = item.has_warning ? '<span style="margin-left:8px;font-size:1.1em;" title="Требуется осмотр врача">👁️</span>' : '';
 
                 const cardHTML = `
-                <div class="item-card" id="card-${safeId}">
+                <div class="item-card" id="card-${{safeId}}">
                     <details>
-                        <summary class="item-header" onclick="window.loadDetails(this, '${taskId}')">
-                            <span class="filename">${item.filename}</span>
+                        <summary class="item-header" onclick="window.loadDetails(this, '${{taskId}}')">
+                            <span class="filename">${{item.filename}}</span>
                             <span>
-                                <span class="badge ${badgeClass}">${icon} ${item.prediction} (${conf}%)</span>
-                                ${warningMarker}
+                                <span class="badge ${{badgeClass}}">${{icon}} ${{item.prediction}} (${{conf}}%)</span>
+                                ${{warningMarker}}
                             </span>
                         </summary>
-                        <div class="detail-content" data-filename="${item.filename}" data-loaded="false">
+                        <div class="detail-content" data-filename="${{item.filename}}" data-loaded="false">
                             <div class="loading-spinner" style="display:flex"><div class="spinner"></div><span>⏳ Загрузка...</span></div>
                         </div>
                     </details>
                 </div>`;
 
                 if (container) container.insertAdjacentHTML('beforeend', cardHTML);
-            } else {
-                if (item.status === 'completed') {
+            }} else {{
+                if (item.status === 'completed') {{
                     if (item.prediction === 'NORMAL') normalCount++;
                     else pneumoniaCount++;
                     if (item.has_warning) reviewCount++;
-                }
-            }
-        });
+                }}
+            }}
+        }});
 
         if (statNormal) statNormal.textContent = normalCount;
         if (statPneumonia) statPneumonia.textContent = pneumoniaCount;
         if (statReview) statReview.textContent = reviewCount;
 
-        if (data.status === 'completed' || data.status === 'failed') {
+        if (data.status === 'completed' || data.status === 'failed') {{
             state.isProcessing = false;
             if (state.pollTimeout) clearTimeout(state.pollTimeout);
-        } else {
+        }} else {{
             state.pollTimeout = setTimeout(() => pollAndUpdate(taskId, rootElement), 1000);
-        }
-    } catch (e) {
+        }}
+    }} catch (e) {{
         console.error("Polling error:", e);
         state.pollTimeout = setTimeout(() => pollAndUpdate(taskId, rootElement), 2000);
-    }
-}
+    }}
+}}
 
-const observer = new MutationObserver((mutations) => {
+const observer = new MutationObserver((mutations) => {{
     const roots = document.querySelectorAll('.report-container[data-task-id]');
-    roots.forEach(root => {
+    roots.forEach(root => {{
         const taskId = root.getAttribute('data-task-id');
-        if (taskId && !root.dataset.initialized) {
+        if (taskId && !root.dataset.initialized) {{
             root.dataset.initialized = 'true';
             const state = getTaskState(taskId);
 
@@ -392,16 +392,16 @@ const observer = new MutationObserver((mutations) => {
             if (statReview) statReview.textContent = '0';
 
             setTimeout(() => pollAndUpdate(taskId, root), 500);
-        }
-    });
-});
+        }}
+    }});
+}});
 
-observer.observe(document.body, { 
+observer.observe(document.body, {{ 
     childList: true, 
     subtree: true, 
     attributes: true, 
     attributeFilter: ['data-task-id'] 
-});
+}});
 """
 
 with gr.Blocks(title="MedVision X-Ray Analyzer") as demo:
